@@ -1,25 +1,96 @@
 import express from "express";
-import { createClient } from "redis";
+import responseTime from "response-time";
+import { RedisClient } from "./config/redis.config";
 
-const app = express();
-const PORT = 4000;
+// app
+(async () => {
+  const app = express();
 
-const client = createClient();
+  const redis = new RedisClient();
+  const redisClient = await redis.getRedisClient();
 
-async function connectRedis() {
-  client.on("error", (err) => console.log("Redis Client Error", err));
-  await client.connect();
+  const PORT = 4000;
 
-  await client.set("key", "Nuevo valor");
-  const value = await client.get("key");
+  // midddleware
+  app.use(express.json());
+  app.use(responseTime());
 
-  console.log({
-    value,
+  app.post("/set", async (req, res) => {
+    const { key, value, options } = req.body;
+
+    try {
+      await redisClient.set(key, value, options);
+      res.json({
+        message: `La clave "${key}" se guardo con el valor "${value}"`,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
   });
-}
 
-connectRedis();
+  app.post("/set", async (req, res) => {
+    const { key, value, options } = req.body;
 
-app.listen(PORT, () => {
-  console.log("Server listening on port: 4000!");
-});
+    /* 
+    OPTIONS:
+
+    XX
+    NX
+    XE
+    EX
+    */
+
+    try {
+      await redisClient.set(key, value, options);
+      res.json({
+        message: `La clave "${key}" se guardo con el valor "${value}"`,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
+  app.delete("/delete/:key", async (req, res) => {
+    const { key } = req.params;
+
+    try {
+      const valExists = await redisClient.exists(key);
+
+      if (!valExists) {
+        return res.status(404).json({
+          message: "Elemento no disponible",
+        });
+      }
+
+      const val = await redisClient.del(key);
+
+      if (val === 1) {
+        res.json({
+          message: `La clave ${key} fue eliminado correctamente`,
+          value: val,
+        });
+        return;
+      }
+
+      res.json({
+        message: `La clave ${key} no existe`,
+        value: val,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al obtener",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
+  app.listen(PORT, () => {
+    console.log("Server listening on port: 4000!");
+  });
+})();
