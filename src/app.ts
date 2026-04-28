@@ -90,6 +90,61 @@ import { RedisClient } from "./config/redis.config";
     }
   });
 
+  // HASH
+  app.post("/hash", async (req, res) => {
+    const { key, field, value } = req.body;
+
+    try {
+      const val = await redisClient.hSet(key, field, value);
+
+      res.json({
+        message: `La clave ${key} fue guardada`,
+        value: val,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
+  app.delete("/hash/:key", async (req, res) => {
+    const { key } = req.params;
+
+    try {
+      const val = await redisClient.del(key);
+
+      res.json({
+        message: `La clave ${key} fue guardada`,
+        value: val,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
+  app.get("/hash/:key", async (req, res) => {
+    const { key } = req.params;
+
+    try {
+      const val = await redisClient.hGetAll(key);
+
+      res.json({
+        message: `La clave ${key} fue guardada`,
+        value: val,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
   app.listen(PORT, () => {
     console.log("Server listening on port: 4000!");
   });
