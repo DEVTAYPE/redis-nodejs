@@ -145,6 +145,65 @@ import { RedisClient } from "./config/redis.config";
     }
   });
 
+  // Listas
+  app.post("/list", async (req, res) => {
+    const { key, values, direction } = req.body;
+
+    try {
+      if (direction === "left") {
+        await redisClient.lPush(key, values);
+      } else {
+        await redisClient.rPush(key, values);
+      }
+
+      res.json({
+        message: `La clave ${key} fue guardada`,
+        // value: val,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
+  app.get("/list/:key", async (req, res) => {
+    const { key } = req.params;
+
+    try {
+      const val = await redisClient.lRange(key, 0, -1);
+
+      res.json({
+        message: `La clave ${key} fue guardada`,
+        value: val,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
+  app.delete("/hash/:key", async (req, res) => {
+    const { key } = req.params;
+
+    try {
+      const val = await redisClient.del(key);
+
+      res.json({
+        message: `La clave ${key} fue guardada`,
+        value: val,
+      });
+    } catch (error) {
+      res.status(400).json({
+        message: "Error al guardar",
+        error: JSON.stringify(error),
+      });
+    }
+  });
+
   app.listen(PORT, () => {
     console.log("Server listening on port: 4000!");
   });
