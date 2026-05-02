@@ -40,10 +40,17 @@
 
 ## SORTED SETS
 
--Agregar elementos a un s-set -> ZADD leaderboard 100 "Alice" 200 "maria" 300 "Lucios"
-
+- Agregar elementos a un s-set -> ZADD leaderboard 100 "Alice" 200 "maria" 300 "Lucios"
 - obtener elemtno de un s-set -> ZRANGE leaderboard 0 -1
 - obtener elemento de un s-set con orde ascendente -> ZRANGE leaderboard 0 -1 WITHSCORES
 - obtener elemento de un s-set con orde descendente -> ZREVRANGE leaderboard 0 -1 WITHSCORES
 - incrementar puntaje de un s-set -> SINCRBY leaderboard lucio
 - eliminar mienbro de un s-set => ZREM leaderboard "Alice"
+
+## PUBLISHER REDIS
+
+- Suscriberse a un canal -> SUBSCRIBE noticias
+- publicar una noticiar -> PUBLISH noticias "Noticia 1"
+- desuscribirse de un canal -> UNSUBSCRIBE noticias -> ctrl + C
+- suscriberse a varios canales -> PSUBSCRIBE noticias\* (patron)
+- desuscriberse de varios canales -> PUNSUBSCRIBE noticias\* (patron)
