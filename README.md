@@ -26,3 +26,24 @@
 - actualizar un elemento de una lista -> LSET lista 0 "elementocambiado"
 - eliminar elementos de una lista desde el inicio -> LPOP lista
 - eliminar elemento de una lista desde el final -> RPOP lista
+
+## SETS
+
+- Agregar elementos -> SADD categorias "categoria 1" "categoria 2"
+- Leer elementos de un seet -> SMEMBERS ctegorias
+- verificar si existe un elemento SISMEMBER categorias "categoria 1"
+- intersecciones entre sets -> SINTER categorias en_venta
+- uniones entre sets -> SUNION categorias en_venta
+- diferenciaentre sets -> SDIFF categorias en_venta
+- eliminar elementos en sets -> SEM categorias "categoria 1"
+- eliminar un elemento aleatoria de un sets -> SPOP categorias
+
+## SORTED SETS
+
+-Agregar elementos a un s-set -> ZADD leaderboard 100 "Alice" 200 "maria" 300 "Lucios"
+
+- obtener elemtno de un s-set -> ZRANGE leaderboard 0 -1
+- obtener elemento de un s-set con orde ascendente -> ZRANGE leaderboard 0 -1 WITHSCORES
+- obtener elemento de un s-set con orde descendente -> ZREVRANGE leaderboard 0 -1 WITHSCORES
+- incrementar puntaje de un s-set -> SINCRBY leaderboard lucio
+- eliminar mienbro de un s-set => ZREM leaderboard "Alice"
